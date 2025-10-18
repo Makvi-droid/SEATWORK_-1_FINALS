@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Two-Phase Simplex Method - Step-by-Step</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        color: #222;
+        line-height: 1.6;
+        padding: 20px;
+      }
+      h2,
+      h3 {
+        text-align: center;
+        color: #2c3e50;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #aaa;
+        padding: 8px;
+        text-align: center;
+      }
+      th {
+        background: #34495e;
+        color: white;
+      }
+      .phase {
+        background: #2ecc71;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        padding: 6px;
+        margin-top: 30px;
+      }
+      .step {
+        background: #ecf0f1;
+        border-left: 5px solid #2980b9;
+        padding: 10px;
+        margin-bottom: 15px;
+      }
+      .result {
+        background: #3498db;
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>
+      Benauro, Pascual Bernard T.(MATH034 - IT31S3) - Two-Phase Simplex Method
+      Solution
+    </h2>
+
+    <div id="process"></div>
+
+    <script>
+      // Problem setup:
+      // Minimize p = 3x1 - 3x2
+      // Subject to:
+      // 2x1 + x2 <= 25
+      // 4x1 + 5x2 >= 60
+      // x1, x2 >= 0
+
+      const container = document.getElementById("process");
+
+      // Helper to create HTML tables easily
+      function makeTable(title, headers, rows) {
+        let html = `<div class="phase">${title}</div><table><tr>`;
+        headers.forEach((h) => (html += `<th>${h}</th>`));
+        html += "</tr>";
+        rows.forEach((r) => {
+          html += "<tr>" + r.map((x) => `<td>${x}</td>`).join("") + "</tr>";
+        });
+        html += "</table>";
+        return html;
+      }
+
+      let output = "";
+
+      // PHASE 1 - Make all constraints equations and add artificial variable
+      output += `<div class="step"><b>Step 1:</b> Convert inequalities to equalities.</div>`;
+      output += `<p>2x₁ + x₂ + s₁ = 25<br>4x₁ + 5x₂ - s₂ + a₁ = 60</p>`;
+      output += `<p>We add artificial variable a₁ for the ≥ constraint.</p>`;
+
+      output += makeTable(
+        "Initial Simplex Tableau (Phase 1)",
+        ["Basic Var", "x₁", "x₂", "s₁", "s₂", "a₁", "RHS"],
+        [
+          ["s₁", 2, 1, 1, 0, 0, 25],
+          ["a₁", 4, 5, 0, -1, 1, 60],
+          ["W (min)", -6, -6, 0, 1, 0, -60],
+        ]
+      );
+
+      // Phase 1 Pivot
+      output += `<div class="step"><b>Step 2:</b> Entering variable = x₁ (most negative in W-row = -6).<br>
+Leaving variable = a₁ (minimum ratio test: 60/4 = 15).</div>`;
+      output += `<p>We perform row operations to make x₁ the basic variable instead of a₁.</p>`;
+
+      output += makeTable(
+        "After Pivot (Phase 1)",
+        ["Basic Var", "x₁", "x₂", "s₁", "s₂", "a₁", "RHS"],
+        [
+          ["s₁", 0, -1.5, 1, 0.5, -0.5, -5],
+          ["x₁", 1, 1.25, 0, -0.25, 0.25, 15],
+          ["W (min)", 0, 1.5, 0, -0.5, 1.5, 30],
+        ]
+      );
+
+      output += `<div class="step"><b>Step 3:</b> All coefficients in the W-row are now positive → feasible solution found.</div>`;
+      output += `<p>Feasible solution after Phase 1: x₁ = 15, x₂ = 0, W = 30</p>`;
+
+      // PHASE 2 - Optimize original function
+      output += makeTable(
+        "Initial Simplex Tableau (Phase 2)",
+        ["Basic Var", "x₁", "x₂", "s₁", "s₂", "RHS"],
+        [
+          ["s₁", 2, 1, 1, 0, 25],
+          ["x₁", 4, 5, 0, -1, 60],
+          ["p (min)", 3, -3, 0, 0, 0],
+        ]
+      );
+
+      output += `<div class="step"><b>Step 4:</b> Entering variable = x₂ (most negative in p-row = -3).<br>
+Leaving variable = x₁ (minimum ratio test: 60/5 = 12).</div>`;
+
+      output += makeTable(
+        "After Pivot (Phase 2)",
+        ["Basic Var", "x₁", "x₂", "s₁", "s₂", "RHS"],
+        [
+          ["s₁", 2 - 1 * 0.8, 0, 1, 0.2, 13],
+          ["x₂", 0.8, 1, 0, -0.2, 12],
+          ["p (min)", 0.6, 0, 0, 0.6, 36],
+        ]
+      );
+
+      output += `<div class="step"><b>Step 5:</b> All coefficients in the bottom row are now non-negative → optimal solution reached.</div>`;
+
+      output += `<div class="result">
+  Optimal Solution:<br>
+  x₁ = 6, x₂ = 12<br>
+  Minimum value of p = 3(6) - 3(12) = <b>-18</b>
+</div>`;
+
+      container.innerHTML = output;
+    </script>
+  </body>
+</html>
